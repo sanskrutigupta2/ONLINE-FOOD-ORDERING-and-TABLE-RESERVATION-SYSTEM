@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="kabeloApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservation — Kabelo Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    :root {
+      --gold: #c9a84c; --gold-light: #e8c97a;
+      --dark: #0a0805; --dark-2: #13100a; --dark-3: #1e1a12;
+      --cream: #f5efe0; --text-muted: #8a7d6a;
+      --error: #e05252; --success: #52a06a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Jost', sans-serif; background: var(--dark); color: var(--cream); min-height: 100vh; }
+    nav { position: fixed; top: 0; width: 100%; z-index: 1000; display: flex; justify-content: space-between; align-items: center; padding: 22px 60px; background: rgba(10,8,5,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(201,168,76,0.15); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold); letter-spacing: 3px; text-decoration: none; }
+    .nav-logo span { font-style: italic; color: var(--cream); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--cream); text-decoration: none; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; opacity: 0.8; transition: all 0.3s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--gold); }
+    .nav-reserve { background: transparent; border: 1px solid var(--gold); color: var(--gold) !important; padding: 8px 20px; border-radius: 2px; opacity: 1 !important; }
+
+    .page-wrap { padding-top: 74px; min-height: 100vh; background: url('backgroundpic.jpg') center/cover fixed; }
+    .page-overlay { position: fixed; inset: 0; background: rgba(10,8,5,0.88); pointer-events: none; z-index: 0; }
+    .page-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 70px 40px; }
+
+    .section-eyebrow { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 52px; margin-bottom: 8px; }
+    .section-sub { color: var(--text-muted); font-size: 15px; line-height: 1.8; margin-bottom: 50px; }
+
+    .form-card { background: rgba(19,16,10,0.95); border: 1px solid rgba(201,168,76,0.15); padding: 48px; border-radius: 4px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .form-row { margin-bottom: 0; }
+    .form-row.full { grid-column: 1 / -1; }
+    .form-row label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%; padding: 14px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(201,168,76,0.15);
+      color: var(--cream); font-family: 'Jost', sans-serif; font-size: 15px;
+      border-radius: 2px; transition: all 0.3s; outline: none;
+    }
+    .form-row input:focus, .form-row select:focus { border-color: rgba(201,168,76,0.5); background: rgba(255,255,255,0.06); }
+    .form-row input.ng-invalid.ng-touched { border-color: var(--error); }
+    .form-row input.ng-valid.ng-touched { border-color: rgba(82,160,106,0.4); }
+    .form-row select option { background: var(--dark-3); }
+    .field-error { color: var(--error); font-size: 12px; margin-top: 6px; display: block; letter-spacing: 0.5px; }
+
+    /* SEATING CARDS */
+    .seating-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; grid-column: 1 / -1; }
+    .seat-card { border: 1px solid rgba(201,168,76,0.15); padding: 20px 16px; text-align: center; cursor: pointer; border-radius: 2px; transition: all 0.3s; }
+    .seat-card:hover { border-color: rgba(201,168,76,0.4); }
+    .seat-card.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .seat-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+    .seat-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+    .seat-desc { font-size: 11px; color: var(--text-muted); letter-spacing: 0.5px; }
+
+    /* OCCASION */
+    .occasion-grid { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+    .occasion-tag { border: 1px solid rgba(201,168,76,0.15); padding: 8px 16px; border-radius: 20px; font-size: 12px; letter-spacing: 1px; cursor: pointer; transition: all 0.3s; }
+    .occasion-tag:hover { border-color: rgba(201,168,76,0.4); }
+    .occasion-tag.selected { border-color: var(--gold); background: rgba(201,168,76,0.1); color: var(--gold); }
+
+    .divider { width: 100%; height: 1px; background: rgba(201,168,76,0.1); margin: 32px 0; grid-column: 1 / -1; }
+
+    .submit-btn { width: 100%; padding: 18px; background: var(--gold); color: var(--dark); border: none; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; cursor: pointer; transition: all 0.3s; grid-column: 1 / -1; }
+    .submit-btn:hover:not(:disabled) { background: var(--gold-light); transform: translateY(-2px); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* SUCCESS */
+    .success-screen { position: fixed; inset: 0; background: rgba(10,8,5,0.97); display: flex; align-items: center; justify-content: center; z-index: 9000; animation: fadeIn 0.5s ease; }
+    .success-content { text-align: center; max-width: 520px; padding: 60px 40px; }
+    .success-icon { font-size: 72px; margin-bottom: 24px; animation: bounceIn 0.6s ease; }
+    .success-title { font-family: 'Playfair Display', serif; font-size: 44px; color: var(--gold); margin-bottom: 16px; }
+    .success-sub { color: var(--text-muted); font-size: 16px; line-height: 1.9; margin-bottom: 36px; }
+    .conf-box { background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.25); padding: 24px; margin: 30px 0; border-radius: 4px; text-align: left; }
+    .conf-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(201,168,76,0.08); font-size: 14px; }
+    .conf-row:last-child { border: none; }
+    .conf-row span:last-child { color: var(--gold); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    @media(max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .form-card { padding: 24px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .seating-grid { grid-template-columns: 1fr; }
+      .section-title { font-size: 36px; }
+    }
+  </style>
+</head>
+<body ng-controller="ReservationCtrl">
+
+<nav>
+  <a href="homepage.html" class="nav-logo">K<span>abelo</span></a>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="delivery.html">Delivery</a></li>
+    <li><a href="News.html">Reviews</a></li>
+    <li><a href="reservation.html" class="nav-reserve active">Reserve</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-overlay"></div>
+  <div class="page-content">
+    <span class="section-eyebrow">Table Reservation</span>
+    <h1 class="section-title">Reserve Your Table</h1>
+    <p class="section-sub">Experience the finest dining at Kabelo. Reserve your table online or call us at +91 85294 52284.</p>
+
+    <div class="form-card">
+      <form name="resForm" ng-submit="submitReservation()" novalidate>
+        <div class="form-grid">
+
+          <div class="form-row">
+            <label>Full Name *</label>
+            <input type="text" name="name" ng-model="res.name" required minlength="2" placeholder="Your full name">
+            <span class="field-error" ng-if="resForm.name.$touched && resForm.name.$error.required">Name is required.</span>
+            <span class="field-error" ng-if="resForm.name.$touched && resForm.name.$error.minlength">Minimum 2 characters.</span>
+          </div>
+
+          <div class="form-row">
+            <label>Email Address *</label>
+            <input type="email" name="email" ng-model="res.email" required placeholder="your@email.com">
+            <span class="field-error" ng-if="resForm.email.$touched && resForm.email.$error.required">Email is required.</span>
+            <span class="field-error" ng-if="resForm.email.$touched && resForm.email.$error.email">Enter a valid email address.</span>
+          </div>
+
+          <div class="form-row">
+            <label>Phone Number *</label>
+            <input type="tel" name="phone" ng-model="res.phone" required ng-pattern="/^[0-9]{10}$/" placeholder="10-digit mobile number">
+            <span class="field-error" ng-if="resForm.phone.$touched && resForm.phone.$error.required">Phone is required.</span>
+            <span class="field-error" ng-if="resForm.phone.$touched && resForm.phone.$error.pattern">Enter valid 10-digit number.</span>
+          </div>
+
+          <div class="form-row">
+            <label>Number of Guests *</label>
+            <select name="guests" ng-model="res.guests" required>
+              <option value="">Select guests</option>
+              <option ng-repeat="n in guestOptions" ng-value="n">{{n}} {{n === 1 ? 'Guest' : 'Guests'}}</option>
+            </select>
+            <span class="field-error" ng-if="resForm.guests.$touched && resForm.guests.$error.required">Please select guest count.</span>
+          </div>
+
+          <div class="form-row">
+            <label>Date *</label>
+            <input type="date" name="date" ng-model="res.date" required ng-min="minDate">
+            <span class="field-error" ng-if="resForm.date.$touched && resForm.date.$error.required">Date is required.</span>
+            <span class="field-error" ng-if="resForm.date.$touched && resForm.date.$error.min">Please choose a future date.</span>
+          </div>
+
+          <div class="form-row">
+            <label>Time *</label>
+            <select name="time" ng-model="res.time" required>
+              <option value="">Select a time slot</option>
+              <option ng-repeat="slot in timeSlots" ng-value="slot">{{slot}}</option>
+            </select>
+            <span class="field-error" ng-if="resForm.time.$touched && resForm.time.$error.required">Please select a time.</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- SEATING -->
+          <div class="form-row full">
+            <label>Seating Preference</label>
+            <div class="seating-grid">
+              <div class="seat-card" ng-repeat="s in seatingOptions" ng-class="{selected: res.seating === s.val}" ng-click="res.seating = s.val">
+                <span class="seat-icon">{{s.icon}}</span>
+                <div class="seat-name">{{s.name}}</div>
+                <div class="seat-desc">{{s.desc}}</div>
+              </div>
+            </div>
+            <span class="field-error" ng-if="submitAttempted && !res.seating">Please select a seating preference.</span>
+          </div>
+
+          <!-- OCCASION -->
+          <div class="form-row full">
+            <label>Occasion (Optional)</label>
+            <div class="occasion-grid">
+              <div class="occasion-tag" ng-repeat="o in occasions" ng-class="{selected: res.occasion === o}" ng-click="toggleOccasion(o)">{{o}}</div>
+            </div>
+          </div>
+
+          <div class="form-row full">
+            <label>Special Requests</label>
+            <textarea ng-model="res.requests" placeholder="Allergies, dietary requirements, occasion details..." style="resize:vertical;min-height:80px"></textarea>
+          </div>
+
+          <div class="divider"></div>
+          <button type="submit" class="submit-btn">Confirm Reservation →</button>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-screen" ng-if="reserved">
+  <div class="success-content">
+    <div class="success-icon">🍽️</div>
+    <h2 class="success-title">Table Reserved!</h2>
+    <p class="success-sub">We look forward to welcoming you, {{res.name}}. A confirmation will be sent to {{res.email}}.</p>
+    <div class="conf-box">
+      <div class="conf-row"><span>Date</span><span>{{res.date}}</span></div>
+      <div class="conf-row"><span>Time</span><span>{{res.time}}</span></div>
+      <div class="conf-row"><span>Guests</span><span>{{res.guests}}</span></div>
+      <div class="conf-row"><span>Seating</span><span>{{res.seating | capitalize}}</span></div>
+      <div class="conf-row" ng-if="res.occasion"><span>Occasion</span><span>{{res.occasion}}</span></div>
+    </div>
+    <a href="homepage.html" style="background:var(--gold);color:var(--dark);padding:14px 40px;text-decoration:none;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:700;display:inline-block">
+      Back to Home
+    </a>
+  </div>
+</div>
+
+<script>
+angular.module('kabeloApp', [])
+.filter('capitalize', function() {
+  return function(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
+})
+.controller('ReservationCtrl', ['$scope', '$http', function($scope, $http) {
+  $scope.reserved = false;
+  $scope.submitAttempted = false;
+  $scope.guestOptions = [1,2,3,4,5,6,7,8,9,10];
+  $scope.timeSlots = ['12:00 PM','12:30 PM','1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','7:00 PM','7:30 PM','8:00 PM','8:30 PM','9:00 PM','9:30 PM','10:00 PM'];
+  $scope.seatingOptions = [
+    { val: 'indoor', icon: '🏛️', name: 'Indoor', desc: 'Climate-controlled, intimate ambiance' },
+    { val: 'outdoor', icon: '🌿', name: 'Terrace', desc: 'Al fresco, open-air garden seating' },
+    { val: 'private', icon: '🕯️', name: 'Private', desc: 'Exclusive room for special occasions' },
+  ];
+  $scope.occasions = ['Birthday','Anniversary','Business Dinner','Date Night','Family Gathering','Celebration'];
+
+  var today = new Date();
+  today.setDate(today.getDate() + 1);
+  $scope.minDate = today.toISOString().split('T')[0];
+
+  $scope.res = { name:'', email:'', phone:'', guests:'', date:'', time:'', seating:'', occasion:'', requests:'' };
+
+  $scope.toggleOccasion = function(o) {
+    $scope.res.occasion = ($scope.res.occasion === o) ? '' : o;
+  };
+
+  $scope.submitReservation = function() {
+    $scope.submitAttempted = true;
+    if ($scope.resForm.$invalid || !$scope.res.seating) return;
+
+    var record = {
+      id: 'RES-' + Date.now().toString(36).toUpperCase(),
+      ...angular.copy($scope.res),
+      createdAt: new Date().toISOString()
+    };
+
+    var reservations = JSON.parse(localStorage.getItem('kabeloReservations') || '[]');
+    reservations.push(record);
+    localStorage.setItem('kabeloReservations', JSON.stringify(reservations));
+
+    $http.post('http://localhost:3000/api/reservations', record).catch(function() {});
+
+    $scope.reserved = true;
+  };
+}]);
+</script>
+</body>
+</html>

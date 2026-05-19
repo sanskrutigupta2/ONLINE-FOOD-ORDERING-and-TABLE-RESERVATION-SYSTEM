@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="kabeloApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — Kabelo Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --dark: #0a0805;
+      --dark-2: #13100a;
+      --dark-3: #1e1a12;
+      --cream: #f5efe0;
+      --text-muted: #8a7d6a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Jost', sans-serif; background: var(--dark); color: var(--cream); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 60px;
+      background: rgba(10,8,5,0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold); letter-spacing: 3px; text-decoration: none; }
+    .nav-logo span { font-style: italic; color: var(--cream); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--cream); text-decoration: none; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; opacity: 0.8; transition: all 0.3s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--gold); }
+    .nav-reserve { background: transparent; border: 1px solid var(--gold); color: var(--gold) !important; padding: 8px 20px; border-radius: 2px; opacity: 1 !important; }
+    .nav-reserve:hover { background: var(--gold) !important; color: var(--dark) !important; }
+    .cart-btn {
+      position: relative; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); padding: 8px 18px; cursor: pointer;
+      font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 1px;
+      border-radius: 2px; transition: all 0.3s;
+    }
+    .cart-btn:hover { background: rgba(201,168,76,0.2); }
+    .cart-badge {
+      position: absolute; top: -8px; right: -8px;
+      background: var(--gold); color: var(--dark);
+      font-size: 10px; font-weight: 700;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* PAGE HERO */
+    .page-hero {
+      height: 40vh; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      background: url('backgroundpic.jpg') center/cover;
+      margin-top: 74px;
+    }
+    .page-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10,8,5,0.7) 0%, rgba(10,8,5,0.85) 100%);
+    }
+    .page-hero-content { position: relative; z-index: 2; text-align: center; }
+    .page-eyebrow { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 60px; }
+
+    /* FILTER BAR */
+    .filter-bar {
+      background: var(--dark-2);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 0 60px; display: flex; gap: 0; position: sticky; top: 74px; z-index: 500;
+    }
+    .filter-btn {
+      padding: 18px 28px; font-family: 'Jost', sans-serif;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; transition: all 0.3s; position: relative;
+    }
+    .filter-btn::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 2px; background: var(--gold); transform: scaleX(0); transition: transform 0.3s;
+    }
+    .filter-btn:hover { color: var(--cream); }
+    .filter-btn.active { color: var(--gold); }
+    .filter-btn.active::after { transform: scaleX(1); }
+
+    /* MENU GRID */
+    .menu-section { padding: 80px 60px; max-width: 1400px; margin: 0 auto; }
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2px;
+    }
+    .menu-card {
+      background: var(--dark-3); overflow: hidden;
+      cursor: pointer; transition: all 0.4s;
+      border: 1px solid rgba(201,168,76,0.05);
+    }
+    .menu-card:hover { border-color: rgba(201,168,76,0.25); transform: translateY(-4px); }
+    .menu-card-img {
+      position: relative; overflow: hidden; aspect-ratio: 16/10;
+    }
+    .menu-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+    .menu-card:hover .menu-card-img img { transform: scale(1.06); }
+    .menu-card-tag {
+      position: absolute; top: 14px; left: 14px;
+      background: rgba(10,8,5,0.85); color: var(--gold);
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 5px 12px; backdrop-filter: blur(8px);
+    }
+    .menu-card-body { padding: 24px; }
+    .menu-card-name { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; }
+    .menu-card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 20px; }
+    .menu-card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .menu-card-price { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--gold); }
+    .add-btn {
+      background: transparent; border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold); padding: 8px 18px;
+      font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 1px;
+      cursor: pointer; transition: all 0.3s; border-radius: 2px;
+    }
+    .add-btn:hover { background: var(--gold); color: var(--dark); }
+    .add-btn.added { background: var(--gold); color: var(--dark); }
+
+    /* CART PANEL */
+    .cart-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      z-index: 2000; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s; backdrop-filter: blur(4px);
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+    .cart-panel {
+      position: fixed; right: 0; top: 0; bottom: 0;
+      width: 420px; background: var(--dark-2);
+      border-left: 1px solid rgba(201,168,76,0.2);
+      transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 2001; display: flex; flex-direction: column;
+    }
+    .cart-panel.open { transform: translateX(0); }
+    .cart-header {
+      padding: 30px; border-bottom: 1px solid rgba(201,168,76,0.1);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cart-header h3 { font-family: 'Playfair Display', serif; font-size: 24px; }
+    .cart-close { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; transition: color 0.3s; }
+    .cart-close:hover { color: var(--cream); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 20px 30px; }
+    .cart-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(201,168,76,0.08); }
+    .cart-item-img { width: 64px; height: 64px; object-fit: cover; flex-shrink: 0; }
+    .cart-item-name { font-size: 15px; margin-bottom: 6px; }
+    .cart-item-price { color: var(--gold); font-size: 14px; }
+    .cart-item-qty { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .qty-btn { background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3); color: var(--gold); width: 28px; height: 28px; cursor: pointer; font-size: 16px; border-radius: 2px; transition: all 0.2s; }
+    .qty-btn:hover { background: rgba(201,168,76,0.25); }
+    .cart-footer {
+      padding: 24px 30px; border-top: 1px solid rgba(201,168,76,0.15);
+    }
+    .cart-total { display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 20px; }
+    .cart-total strong { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 22px; }
+    .checkout-btn {
+      width: 100%; padding: 16px; background: var(--gold); color: var(--dark);
+      border: none; font-family: 'Jost', sans-serif;
+      font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+      cursor: pointer; transition: all 0.3s; border-radius: 2px;
+    }
+    .checkout-btn:hover { background: var(--gold-light); }
+    .empty-cart { text-align: center; color: var(--text-muted); padding: 60px 0; font-size: 14px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--dark-3); border: 1px solid rgba(201,168,76,0.4);
+      color: var(--cream); padding: 14px 28px;
+      font-size: 14px; z-index: 9999; transition: all 0.4s; opacity: 0;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    @media(max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .filter-bar { padding: 0 16px; overflow-x: auto; }
+      .menu-section { padding: 40px 16px; }
+      .cart-panel { width: 100%; }
+      .page-title { font-size: 36px; }
+    }
+  </style>
+</head>
+<body ng-controller="MenuCtrl">
+
+<nav>
+  <a href="homepage.html" class="nav-logo">K<span>abelo</span></a>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="menu.html" class="active">Menu</a></li>
+    <li><a href="delivery.html">Delivery</a></li>
+    <li><a href="News.html">Reviews</a></li>
+    <li><a href="reservation.html" class="nav-reserve">Reserve</a></li>
+  </ul>
+  <button class="cart-btn" ng-click="toggleCart()">
+    🛒 Cart
+    <span class="cart-badge" ng-if="cartCount() > 0">{{cartCount()}}</span>
+  </button>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-content">
+    <span class="page-eyebrow">Kabelo Restaurant</span>
+    <h1 class="page-title">Our Menu</h1>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn" ng-class="{active: activeFilter === 'All'}" ng-click="setFilter('All')">All</button>
+  <button class="filter-btn" ng-repeat="cat in categories" ng-class="{active: activeFilter === cat}" ng-click="setFilter(cat)">{{cat}}</button>
+</div>
+
+<div class="menu-section">
+  <div class="menu-grid">
+    <div class="menu-card" ng-repeat="item in filteredItems()" ng-animate="'slide'">
+      <div class="menu-card-img">
+        <img ng-src="{{item.img}}" ng-alt="item.name">
+        <span class="menu-card-tag">{{item.category}}</span>
+      </div>
+      <div class="menu-card-body">
+        <h3 class="menu-card-name">{{item.name}}</h3>
+        <p class="menu-card-desc">{{item.desc}}</p>
+        <div class="menu-card-footer">
+          <span class="menu-card-price">₹{{item.price}}</span>
+          <button class="add-btn" ng-click="addToCart(item)" ng-class="{added: isInCart(item)}">
+            {{isInCart(item) ? '✓ Added' : '+ Add'}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART OVERLAY + PANEL -->
+<div class="cart-overlay" ng-class="{open: cartOpen}" ng-click="toggleCart()"></div>
+<div class="cart-panel" ng-class="{open: cartOpen}">
+  <div class="cart-header">
+    <h3>Your Order</h3>
+    <button class="cart-close" ng-click="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items">
+    <div ng-if="cart.length === 0" class="empty-cart">
+      <p>Your cart is empty</p>
+      <p style="margin-top:8px;font-size:12px;letter-spacing:1px">Add items from the menu</p>
+    </div>
+    <div class="cart-item" ng-repeat="item in cart">
+      <img class="cart-item-img" ng-src="{{item.img}}" ng-alt="item.name">
+      <div style="flex:1">
+        <div class="cart-item-name">{{item.name}}</div>
+        <div class="cart-item-price">₹{{item.price * item.qty}}</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" ng-click="decreaseQty(item)">−</button>
+          <span style="font-size:15px">{{item.qty}}</span>
+          <button class="qty-btn" ng-click="increaseQty(item)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cart-footer" ng-if="cart.length > 0">
+    <div class="cart-total">
+      <span>Total</span>
+      <strong>₹{{cartTotal()}}</strong>
+    </div>
+    <a href="delivery.html" ng-click="saveCartAndGo()">
+      <button class="checkout-btn">Proceed to Checkout</button>
+    </a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+angular.module('kabeloApp', [])
+.controller('MenuCtrl', ['$scope', function($scope) {
+  $scope.activeFilter = 'All';
+  $scope.cartOpen = false;
+  $scope.cart = JSON.parse(localStorage.getItem('kabeloCart') || '[]');
+
+  $scope.menuItems = [
+    { id: 1, name: 'Masala Nachos', category: 'Mains', price: 140, img: 'nachos.jpg', desc: 'Cheesy masala nachos loaded with toppings, served with 2 signature dipping sauces.' },
+    { id: 2, name: 'Pasta Primavera', category: 'Mains', price: 180, img: 'pasta.jpg', desc: 'Fresh seasonal vegetables tossed with al dente pasta in a light garlic and herb sauce.' },
+    { id: 3, name: 'Boba Tea', category: 'Drinks', price: 140, img: 'boba.jpeg', desc: 'Classic milk tea with tapioca pearls, topped with whipped cream and served chilled.' },
+    { id: 4, name: 'Kiwi & Lychee Mocktail', category: 'Drinks', price: 90, img: 'kiwi.jpg', desc: 'Chilled virgin kiwi and summer lychee mocktail, garnished with fresh mint and lemon.' },
+    { id: 5, name: 'Bowl Cake', category: 'Desserts', price: 200, img: 'cake.jpg', desc: 'Warm chocolate lava cake with a gooey molten center, served in a bowl with chocolate drizzle.' },
+  ];
+
+  $scope.categories = [...new Set($scope.menuItems.map(i => i.category))];
+
+  $scope.setFilter = function(cat) { $scope.activeFilter = cat; };
+  $scope.filteredItems = function() {
+    if ($scope.activeFilter === 'All') return $scope.menuItems;
+    return $scope.menuItems.filter(i => i.category === $scope.activeFilter);
+  };
+
+  $scope.isInCart = function(item) {
+    return $scope.cart.some(c => c.id === item.id);
+  };
+
+  $scope.addToCart = function(item) {
+    var existing = $scope.cart.find(c => c.id === item.id);
+    if (existing) { existing.qty++; }
+    else { $scope.cart.push({...item, qty: 1}); }
+    localStorage.setItem('kabeloCart', JSON.stringify($scope.cart));
+    showToast(item.name + ' added to cart');
+  };
+
+  $scope.increaseQty = function(item) { item.qty++; localStorage.setItem('kabeloCart', JSON.stringify($scope.cart)); };
+  $scope.decreaseQty = function(item) {
+    if (item.qty > 1) { item.qty--; }
+    else { $scope.cart = $scope.cart.filter(c => c.id !== item.id); }
+    localStorage.setItem('kabeloCart', JSON.stringify($scope.cart));
+  };
+  $scope.cartCount = function() { return $scope.cart.reduce((s, i) => s + i.qty, 0); };
+  $scope.cartTotal = function() { return $scope.cart.reduce((s, i) => s + i.price * i.qty, 0); };
+  $scope.toggleCart = function() { $scope.cartOpen = !$scope.cartOpen; };
+  $scope.saveCartAndGo = function() { localStorage.setItem('kabeloCart', JSON.stringify($scope.cart)); };
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+}]);
+</script>
+</body>
+</html>

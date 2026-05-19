@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="kabeloApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews — Kabelo Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    :root { --gold: #c9a84c; --gold-light: #e8c97a; --dark: #0a0805; --dark-2: #13100a; --dark-3: #1e1a12; --cream: #f5efe0; --text-muted: #8a7d6a; --error: #e05252; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Jost', sans-serif; background: var(--dark); color: var(--cream); min-height: 100vh; }
+    nav { position: fixed; top: 0; width: 100%; z-index: 1000; display: flex; justify-content: space-between; align-items: center; padding: 22px 60px; background: rgba(10,8,5,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(201,168,76,0.15); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold); letter-spacing: 3px; text-decoration: none; }
+    .nav-logo span { font-style: italic; color: var(--cream); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--cream); text-decoration: none; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; opacity: 0.8; transition: all 0.3s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--gold); }
+    .nav-reserve { background: transparent; border: 1px solid var(--gold); color: var(--gold) !important; padding: 8px 20px; border-radius: 2px; opacity: 1 !important; }
+
+    .page-wrap { padding-top: 74px; min-height: 100vh; background: url('backgroundpic.jpg') center/cover fixed; }
+    .page-overlay { position: fixed; inset: 0; background: rgba(10,8,5,0.88); pointer-events: none; z-index: 0; }
+    .page-content { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 70px 40px; display: grid; grid-template-columns: 1fr 380px; gap: 60px; align-items: start; }
+
+    .section-eyebrow { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 48px; margin-bottom: 40px; }
+
+    /* REVIEWS LIST */
+    .review-card { background: rgba(19,16,10,0.9); border: 1px solid rgba(201,168,76,0.12); padding: 28px; margin-bottom: 20px; border-radius: 4px; transition: border-color 0.3s; animation: slideIn 0.5s ease; }
+    .review-card:hover { border-color: rgba(201,168,76,0.3); }
+    .review-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .review-author { font-family: 'Playfair Display', serif; font-size: 18px; }
+    .review-stars { color: var(--gold); font-size: 16px; letter-spacing: 2px; }
+    .review-date { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; margin-top: 4px; }
+    .review-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: var(--gold-light); }
+    .review-body { font-size: 14px; color: rgba(245,239,224,0.7); line-height: 1.8; }
+    .empty-state { text-align: center; padding: 60px 0; color: var(--text-muted); }
+    .empty-state p:first-child { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--cream); margin-bottom: 8px; }
+
+    /* WRITE REVIEW FORM */
+    .form-card { background: rgba(19,16,10,0.95); border: 1px solid rgba(201,168,76,0.15); padding: 36px; border-radius: 4px; position: sticky; top: 120px; }
+    .form-title { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 28px; }
+    .form-row { margin-bottom: 20px; }
+    .form-row label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+    .form-row input, .form-row textarea {
+      width: 100%; padding: 12px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(201,168,76,0.15);
+      color: var(--cream); font-family: 'Jost', sans-serif; font-size: 14px;
+      border-radius: 2px; transition: all 0.3s; outline: none;
+    }
+    .form-row input:focus, .form-row textarea:focus { border-color: rgba(201,168,76,0.5); background: rgba(255,255,255,0.06); }
+    .form-row input.ng-invalid.ng-touched { border-color: var(--error); }
+    .field-error { color: var(--error); font-size: 12px; margin-top: 5px; display: block; }
+    .form-row textarea { min-height: 100px; resize: vertical; }
+
+    /* STAR RATING */
+    .star-rating { display: flex; gap: 6px; margin-top: 6px; }
+    .star { font-size: 28px; cursor: pointer; transition: transform 0.2s; color: rgba(201,168,76,0.3); }
+    .star:hover, .star.active { color: var(--gold); transform: scale(1.15); }
+
+    .submit-btn { width: 100%; padding: 16px; background: var(--gold); color: var(--dark); border: none; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+    .submit-btn:hover { background: var(--gold-light); }
+
+    /* STATS */
+    .rating-summary { display: flex; align-items: center; gap: 30px; margin-bottom: 40px; padding: 24px; background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.12); border-radius: 4px; }
+    .big-rating { font-family: 'Playfair Display', serif; font-size: 64px; color: var(--gold); line-height: 1; }
+    .rating-stars { color: var(--gold); font-size: 22px; letter-spacing: 3px; margin: 4px 0; }
+    .rating-count { font-size: 13px; color: var(--text-muted); letter-spacing: 1px; }
+
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+    @media(max-width: 900px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .page-content { grid-template-columns: 1fr; }
+      .form-card { position: static; }
+    }
+  </style>
+</head>
+<body ng-controller="ReviewCtrl">
+
+<nav>
+  <a href="homepage.html" class="nav-logo">K<span>abelo</span></a>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="delivery.html">Delivery</a></li>
+    <li><a href="News.html" class="active">Reviews</a></li>
+    <li><a href="reservation.html" class="nav-reserve">Reserve</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-overlay"></div>
+  <div class="page-content">
+
+    <!-- REVIEWS LIST -->
+    <div>
+      <span class="section-eyebrow">Guest Experiences</span>
+      <h1 class="section-title">What Our Guests Say</h1>
+
+      <div class="rating-summary" ng-if="reviews.length > 0">
+        <div>
+          <div class="big-rating">{{avgRating()}}</div>
+          <div class="rating-stars">{{starString(avgRating())}}</div>
+          <div class="rating-count">{{reviews.length}} reviews</div>
+        </div>
+        <div style="flex:1;color:var(--text-muted);font-size:14px;line-height:1.9">
+          Our guests consistently rate us highly for food quality, ambiance, and service. We're proud to share their honest experiences.
+        </div>
+      </div>
+
+      <div ng-if="reviews.length === 0" class="empty-state">
+        <p>No reviews yet</p>
+        <p>Be the first to share your Kabelo experience</p>
+      </div>
+
+      <div class="review-card" ng-repeat="r in reviews | orderBy:'-date'">
+        <div class="review-header">
+          <div>
+            <div class="review-author">{{r.author}}</div>
+            <div class="review-date">{{r.date | date:'MMMM d, yyyy'}}</div>
+          </div>
+          <div class="review-stars">{{starString(r.rating)}}</div>
+        </div>
+        <div class="review-title">{{r.title}}</div>
+        <div class="review-body">{{r.body}}</div>
+      </div>
+    </div>
+
+    <!-- WRITE REVIEW FORM -->
+    <div class="form-card">
+      <h3 class="form-title">Write a Review</h3>
+      <form name="reviewForm" ng-submit="submitReview()" novalidate>
+
+        <div class="form-row">
+          <label>Your Name *</label>
+          <input type="text" name="author" ng-model="newReview.author" required minlength="2" placeholder="Full name">
+          <span class="field-error" ng-if="reviewForm.author.$touched && reviewForm.author.$error.required">Name is required.</span>
+        </div>
+
+        <div class="form-row">
+          <label>Review Title *</label>
+          <input type="text" name="title" ng-model="newReview.title" required minlength="5" placeholder="Sum up your experience">
+          <span class="field-error" ng-if="reviewForm.title.$touched && reviewForm.title.$error.required">Title is required.</span>
+          <span class="field-error" ng-if="reviewForm.title.$touched && reviewForm.title.$error.minlength">Title must be at least 5 characters.</span>
+        </div>
+
+        <div class="form-row">
+          <label>Rating *</label>
+          <div class="star-rating">
+            <span class="star" ng-repeat="n in [1,2,3,4,5]"
+              ng-class="{active: n <= newReview.rating || n <= hoverRating}"
+              ng-click="setRating(n)"
+              ng-mouseenter="hoverRating = n"
+              ng-mouseleave="hoverRating = 0">★</span>
+          </div>
+          <span class="field-error" ng-if="submitAttempted && !newReview.rating">Please select a rating.</span>
+        </div>
+
+        <div class="form-row">
+          <label>Your Review *</label>
+          <textarea name="body" ng-model="newReview.body" required minlength="20" placeholder="Tell us about your visit — food, service, ambiance..."></textarea>
+          <span class="field-error" ng-if="reviewForm.body.$touched && reviewForm.body.$error.required">Review text is required.</span>
+          <span class="field-error" ng-if="reviewForm.body.$touched && reviewForm.body.$error.minlength">Please write at least 20 characters.</span>
+        </div>
+
+        <button type="submit" class="submit-btn">Post Review →</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+angular.module('kabeloApp', [])
+.controller('ReviewCtrl', ['$scope', '$http', function($scope, $http) {
+  $scope.submitAttempted = false;
+  $scope.hoverRating = 0;
+
+  // Load from localStorage
+  var stored = JSON.parse(localStorage.getItem('kabeloReviews') || '[]');
+  // Pre-populated seed reviews
+  var seeds = [
+    { author: 'Priya Sharma', title: 'Absolutely phenomenal experience', body: 'The Masala Nachos were the best I\'ve had in Mumbai. The ambiance is warm and luxurious without being pretentious. Service was attentive and knowledgeable. Will definitely be returning.', rating: 5, date: new Date('2025-03-15').getTime() },
+    { author: 'Arjun Mehta', title: 'A hidden gem in the city', body: 'Kabelo has managed to create something truly special — a fusion of bold Indian flavors with elegant presentation. The Bowl Cake was divine. Highly recommended for date nights.', rating: 5, date: new Date('2025-02-20').getTime() },
+    { author: 'Sneha Patel', title: 'Great food, wonderful staff', body: 'Came here for an anniversary dinner and the team went above and beyond. The Boba Tea was refreshing and the Pasta Primavera was cooked to perfection.', rating: 4, date: new Date('2025-01-10').getTime() },
+  ];
+  $scope.reviews = stored.length > 0 ? stored : seeds;
+
+  $scope.newReview = { author: '', title: '', rating: 0, body: '' };
+
+  $scope.setRating = function(n) { $scope.newReview.rating = n; };
+
+  $scope.starString = function(r) {
+    var n = Math.round(r);
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  };
+
+  $scope.avgRating = function() {
+    if (!$scope.reviews.length) return 0;
+    var sum = $scope.reviews.reduce((s, r) => s + r.rating, 0);
+    return (sum / $scope.reviews.length).toFixed(1);
+  };
+
+  $scope.submitReview = function() {
+    $scope.submitAttempted = true;
+    if ($scope.reviewForm.$invalid || !$scope.newReview.rating) return;
+
+    var review = {
+      ...angular.copy($scope.newReview),
+      date: Date.now()
+    };
+    $scope.reviews.unshift(review);
+    localStorage.setItem('kabeloReviews', JSON.stringify($scope.reviews));
+
+    $http.post('http://localhost:3000/api/reviews', review).catch(function() {});
+
+    $scope.newReview = { author: '', title: '', rating: 0, body: '' };
+    $scope.submitAttempted = false;
+    $scope.reviewForm.$setPristine();
+    $scope.reviewForm.$setUntouched();
+  };
+}]);
+</script>
+</body>
+</html>

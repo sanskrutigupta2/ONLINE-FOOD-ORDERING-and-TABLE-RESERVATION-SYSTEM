@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="kabeloApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery — Kabelo Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --dark: #0a0805;
+      --dark-2: #13100a;
+      --dark-3: #1e1a12;
+      --cream: #f5efe0;
+      --text-muted: #8a7d6a;
+      --error: #e05252;
+      --success: #52a06a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Jost', sans-serif; background: var(--dark); color: var(--cream); min-height: 100vh; }
+
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 60px;
+      background: rgba(10,8,5,0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold); letter-spacing: 3px; text-decoration: none; }
+    .nav-logo span { font-style: italic; color: var(--cream); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--cream); text-decoration: none; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; opacity: 0.8; transition: all 0.3s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--gold); }
+    .nav-reserve { background: transparent; border: 1px solid var(--gold); color: var(--gold) !important; padding: 8px 20px; border-radius: 2px; opacity: 1 !important; }
+    .nav-reserve:hover { background: var(--gold) !important; color: var(--dark) !important; }
+
+    /* PAGE */
+    .page-wrap { padding-top: 74px; min-height: 100vh; background: url('backgroundpic.jpg') center/cover fixed; }
+    .page-overlay { position: fixed; inset: 0; background: rgba(10,8,5,0.88); pointer-events: none; z-index: 0; }
+    .page-content { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 60px 40px; display: grid; grid-template-columns: 1fr 380px; gap: 40px; }
+
+    /* FORM */
+    .form-card {
+      background: rgba(19,16,10,0.95);
+      border: 1px solid rgba(201,168,76,0.15);
+      padding: 48px; border-radius: 4px;
+    }
+    .form-eyebrow { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+    .form-title { font-family: 'Playfair Display', serif; font-size: 38px; margin-bottom: 8px; }
+    .form-divider { width: 50px; height: 1px; background: var(--gold); margin: 20px 0 36px; }
+
+    .form-row { margin-bottom: 24px; }
+    .form-row label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+    .form-row input, .form-row textarea, .form-row select {
+      width: 100%; padding: 14px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(201,168,76,0.15);
+      color: var(--cream); font-family: 'Jost', sans-serif; font-size: 15px;
+      border-radius: 2px; transition: all 0.3s; outline: none;
+    }
+    .form-row input:focus, .form-row textarea:focus, .form-row select:focus {
+      border-color: rgba(201,168,76,0.5);
+      background: rgba(255,255,255,0.06);
+    }
+    .form-row input.ng-invalid.ng-touched, .form-row textarea.ng-invalid.ng-touched {
+      border-color: var(--error);
+    }
+    .form-row input.ng-valid.ng-touched { border-color: rgba(82,160,106,0.5); }
+    .field-error { color: var(--error); font-size: 12px; margin-top: 6px; display: block; }
+    .form-row select option { background: var(--dark-3); }
+    .form-row textarea { resize: vertical; min-height: 90px; }
+
+    /* ITEM PICKER */
+    .item-picker {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 2px; overflow: hidden; margin-bottom: 24px;
+    }
+    .item-picker-header { display: flex; padding: 16px; background: rgba(201,168,76,0.05); }
+    .item-picker-header select { flex: 1; margin-right: 12px; }
+    .item-picker-header input { width: 70px; margin-right: 12px; }
+    .add-item-btn {
+      background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); padding: 0 20px; font-family: 'Jost', sans-serif;
+      font-size: 12px; letter-spacing: 1px; cursor: pointer; transition: all 0.3s; border-radius: 2px;
+    }
+    .add-item-btn:hover { background: rgba(201,168,76,0.3); }
+    .order-items-list { padding: 4px 16px 16px; }
+    .order-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(201,168,76,0.07); }
+    .order-item:last-child { border-bottom: none; }
+    .order-item-name { font-size: 14px; }
+    .order-item-price { color: var(--gold); font-family: 'Playfair Display', serif; }
+    .order-item-remove { background: none; border: none; color: rgba(224,82,82,0.6); cursor: pointer; font-size: 18px; padding: 0 6px; transition: color 0.3s; }
+    .order-item-remove:hover { color: var(--error); }
+    .order-empty { color: var(--text-muted); font-size: 13px; padding: 12px 0; text-align: center; letter-spacing: 1px; }
+
+    /* PAYMENT */
+    .payment-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .pay-option {
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 14px 12px; text-align: center; cursor: pointer;
+      border-radius: 2px; transition: all 0.3s; font-size: 13px; letter-spacing: 1px;
+    }
+    .pay-option:hover { border-color: rgba(201,168,76,0.5); }
+    .pay-option.selected { border-color: var(--gold); background: rgba(201,168,76,0.1); color: var(--gold); }
+    .pay-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+
+    /* SUBMIT */
+    .submit-btn {
+      width: 100%; padding: 18px; background: var(--gold); color: var(--dark);
+      border: none; font-family: 'Jost', sans-serif;
+      font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700;
+      cursor: pointer; transition: all 0.3s; margin-top: 8px;
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--gold-light); transform: translateY(-2px); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ORDER SUMMARY SIDEBAR */
+    .order-sidebar { position: sticky; top: 134px; height: fit-content; }
+    .sidebar-card {
+      background: rgba(19,16,10,0.95);
+      border: 1px solid rgba(201,168,76,0.15);
+      padding: 32px; border-radius: 4px;
+    }
+    .sidebar-title { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 24px; }
+    .sidebar-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(201,168,76,0.07); font-size: 14px; }
+    .sidebar-total { display: flex; justify-content: space-between; padding: 20px 0 0; font-size: 16px; }
+    .sidebar-total strong { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); }
+    .delivery-fee { font-size: 12px; color: var(--text-muted); padding: 8px 0; display: flex; justify-content: space-between; }
+
+    /* SUCCESS */
+    .success-screen {
+      position: fixed; inset: 0; background: rgba(10,8,5,0.97);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9000; animation: fadeIn 0.5s ease;
+    }
+    .success-content { text-align: center; max-width: 500px; padding: 60px; }
+    .success-icon { font-size: 64px; margin-bottom: 24px; animation: bounceIn 0.6s ease; }
+    .success-title { font-family: 'Playfair Display', serif; font-size: 42px; color: var(--gold); margin-bottom: 16px; }
+    .success-sub { color: var(--text-muted); font-size: 16px; line-height: 1.8; margin-bottom: 40px; }
+    .order-id-badge { display: inline-block; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3); padding: 10px 24px; font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); letter-spacing: 3px; margin-bottom: 40px; }
+    .steps { display: flex; gap: 0; margin: 40px 0; }
+    .step { flex: 1; text-align: center; position: relative; }
+    .step::after { content: ''; position: absolute; top: 14px; left: 50%; right: -50%; height: 1px; background: rgba(201,168,76,0.3); }
+    .step:last-child::after { display: none; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 12px; position: relative; z-index: 1; background: var(--dark); }
+    .step.active .step-dot { background: var(--gold); color: var(--dark); }
+    .step-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+    @media(max-width: 900px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .page-content { grid-template-columns: 1fr; }
+      .order-sidebar { display: none; }
+    }
+  </style>
+</head>
+<body ng-controller="DeliveryCtrl">
+
+<nav>
+  <a href="homepage.html" class="nav-logo">K<span>abelo</span></a>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="delivery.html" class="active">Delivery</a></li>
+    <li><a href="News.html">Reviews</a></li>
+    <li><a href="reservation.html" class="nav-reserve">Reserve</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-overlay"></div>
+  <div class="page-content">
+
+    <!-- ORDER FORM -->
+    <div class="form-card">
+      <span class="form-eyebrow">Food Delivery</span>
+      <h1 class="form-title">Place Your Order</h1>
+      <div class="form-divider"></div>
+
+      <form name="orderForm" ng-submit="submitOrder()" novalidate>
+
+        <!-- CONTACT INFO -->
+        <div class="form-row">
+          <label>Full Name *</label>
+          <input type="text" name="name" ng-model="order.name" required minlength="2" placeholder="Enter your full name">
+          <span class="field-error" ng-if="orderForm.name.$touched && orderForm.name.$error.required">Name is required.</span>
+          <span class="field-error" ng-if="orderForm.name.$touched && orderForm.name.$error.minlength">Name must be at least 2 characters.</span>
+        </div>
+
+        <div class="form-row">
+          <label>Phone Number *</label>
+          <input type="tel" name="phone" ng-model="order.phone" required ng-pattern="/^[0-9]{10}$/" placeholder="10-digit mobile number">
+          <span class="field-error" ng-if="orderForm.phone.$touched && orderForm.phone.$error.required">Phone is required.</span>
+          <span class="field-error" ng-if="orderForm.phone.$touched && orderForm.phone.$error.pattern">Enter a valid 10-digit phone number.</span>
+        </div>
+
+        <div class="form-row">
+          <label>Delivery Address *</label>
+          <textarea name="address" ng-model="order.address" required minlength="10" placeholder="Full delivery address with landmark"></textarea>
+          <span class="field-error" ng-if="orderForm.address.$touched && orderForm.address.$error.required">Address is required.</span>
+          <span class="field-error" ng-if="orderForm.address.$touched && orderForm.address.$error.minlength">Please provide a complete address.</span>
+        </div>
+
+        <div class="form-row">
+          <label>Delivery Instructions</label>
+          <input type="text" ng-model="order.instructions" placeholder="Any special instructions (optional)">
+        </div>
+
+        <!-- ITEM PICKER -->
+        <div class="form-row">
+          <label>Add Items *</label>
+        </div>
+        <div class="item-picker">
+          <div class="item-picker-header">
+            <select ng-model="selectedItem" style="margin:0;padding:10px;flex:1;margin-right:12px">
+              <option ng-repeat="item in menuItems" ng-value="item">{{item.name}} — ₹{{item.price}}</option>
+            </select>
+            <input type="number" ng-model="selectedQty" min="1" max="10" style="width:64px;margin:0;padding:10px;text-align:center;margin-right:12px">
+            <button type="button" class="add-item-btn" ng-click="addItem()">Add</button>
+          </div>
+          <div class="order-items-list">
+            <div class="order-empty" ng-if="order.items.length === 0">No items added yet</div>
+            <div class="order-item" ng-repeat="item in order.items">
+              <span class="order-item-name">{{item.qty}}× {{item.name}}</span>
+              <span class="order-item-price">₹{{item.qty * item.price}}</span>
+              <button type="button" class="order-item-remove" ng-click="removeItem($index)">×</button>
+            </div>
+          </div>
+        </div>
+        <span class="field-error" ng-if="submitAttempted && order.items.length === 0">Please add at least one item to your order.</span>
+
+        <!-- PAYMENT -->
+        <div class="form-row">
+          <label>Payment Method *</label>
+          <div class="payment-options">
+            <div class="pay-option" ng-class="{selected: order.payment === 'cash'}" ng-click="order.payment = 'cash'">
+              <span class="pay-icon">💵</span>Cash on Delivery
+            </div>
+            <div class="pay-option" ng-class="{selected: order.payment === 'card'}" ng-click="order.payment = 'card'">
+              <span class="pay-icon">💳</span>Credit/Debit
+            </div>
+            <div class="pay-option" ng-class="{selected: order.payment === 'upi'}" ng-click="order.payment = 'upi'">
+              <span class="pay-icon">📱</span>UPI
+            </div>
+          </div>
+          <span class="field-error" ng-if="submitAttempted && !order.payment">Please select a payment method.</span>
+        </div>
+
+        <button type="submit" class="submit-btn">Confirm Order &rarr;</button>
+      </form>
+    </div>
+
+    <!-- SIDEBAR SUMMARY -->
+    <div class="order-sidebar">
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">Order Summary</h3>
+        <div ng-if="order.items.length === 0" style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0">Add items to see summary</div>
+        <div class="sidebar-item" ng-repeat="item in order.items">
+          <span>{{item.qty}}× {{item.name}}</span>
+          <span style="color:var(--gold)">₹{{item.qty * item.price}}</span>
+        </div>
+        <div class="delivery-fee" ng-if="order.items.length > 0">
+          <span>Delivery fee</span><span>₹{{deliveryFee}}</span>
+        </div>
+        <div class="sidebar-total" ng-if="order.items.length > 0">
+          <span>Total</span>
+          <strong>₹{{orderTotal()}}</strong>
+        </div>
+        <div style="margin-top:24px;font-size:12px;color:var(--text-muted);letter-spacing:1px;line-height:1.8">
+          ⏱ Estimated delivery: 35–50 min<br>
+          📍 Delivery within 10km radius
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-screen" ng-if="orderPlaced">
+  <div class="success-content">
+    <div class="success-icon">🎉</div>
+    <h2 class="success-title">Order Placed!</h2>
+    <p class="success-sub">Thank you, {{order.name}}. Your order has been received and our kitchen is already working on it.</p>
+    <div class="order-id-badge">Order #{{orderId}}</div>
+    <div class="steps">
+      <div class="step active">
+        <div class="step-dot">✓</div>
+        <div class="step-label">Confirmed</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">🍳</div>
+        <div class="step-label">Preparing</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">🛵</div>
+        <div class="step-label">On the Way</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">🏠</div>
+        <div class="step-label">Delivered</div>
+      </div>
+    </div>
+    <a href="homepage.html" style="background:var(--gold);color:var(--dark);padding:14px 40px;text-decoration:none;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:700;display:inline-block;margin-top:16px">
+      Back to Home
+    </a>
+  </div>
+</div>
+
+<script>
+angular.module('kabeloApp', [])
+.controller('DeliveryCtrl', ['$scope', '$http', function($scope, $http) {
+  $scope.menuItems = [
+    { id: 1, name: 'Masala Nachos', price: 140 },
+    { id: 2, name: 'Pasta Primavera', price: 180 },
+    { id: 3, name: 'Boba Tea', price: 140 },
+    { id: 4, name: 'Kiwi & Lychee Mocktail', price: 90 },
+    { id: 5, name: 'Bowl Cake', price: 200 },
+  ];
+  $scope.selectedItem = $scope.menuItems[0];
+  $scope.selectedQty = 1;
+  $scope.deliveryFee = 40;
+  $scope.submitAttempted = false;
+  $scope.orderPlaced = false;
+
+  // Pre-load cart from menu page
+  var savedCart = JSON.parse(localStorage.getItem('kabeloCart') || '[]');
+  $scope.order = {
+    name: '', phone: '', address: '', instructions: '',
+    payment: '',
+    items: savedCart.map(c => ({ id: c.id, name: c.name, price: c.price, qty: c.qty }))
+  };
+
+  $scope.addItem = function() {
+    if (!$scope.selectedItem || $scope.selectedQty < 1) return;
+    var existing = $scope.order.items.find(i => i.id === $scope.selectedItem.id);
+    if (existing) { existing.qty += parseInt($scope.selectedQty); }
+    else { $scope.order.items.push({...$scope.selectedItem, qty: parseInt($scope.selectedQty)}); }
+    $scope.selectedQty = 1;
+  };
+
+  $scope.removeItem = function(idx) { $scope.order.items.splice(idx, 1); };
+
+  $scope.orderTotal = function() {
+    return $scope.order.items.reduce((s, i) => s + i.price * i.qty, 0) + $scope.deliveryFee;
+  };
+
+  $scope.submitOrder = function() {
+    $scope.submitAttempted = true;
+
+    // Manual validations
+    if ($scope.orderForm.$invalid) { return; }
+    if ($scope.order.items.length === 0) { return; }
+    if (!$scope.order.payment) { return; }
+
+    // Save to localStorage as order record
+    var orderId = 'KBL-' + Date.now().toString(36).toUpperCase();
+    var orderRecord = {
+      id: orderId,
+      ...angular.copy($scope.order),
+      total: $scope.orderTotal(),
+      date: new Date().toISOString(),
+      status: 'confirmed'
+    };
+
+    var orders = JSON.parse(localStorage.getItem('kabeloOrders') || '[]');
+    orders.push(orderRecord);
+    localStorage.setItem('kabeloOrders', JSON.stringify(orders));
+    localStorage.removeItem('kabeloCart');
+
+    // ALSO send to backend if available
+    $http.post('http://localhost:3000/api/orders', {
+  name: $scope.order.name,
+  phone: $scope.order.phone,
+  address: $scope.order.address,
+  total: $scope.orderTotal()
+})
+      // Backend optional — data already saved locally
+
+    $scope.orderId = orderId;
+    $scope.orderPlaced = true;
+  };
+}]);
+</script>
+</body>
+</html>

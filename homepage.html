@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="kabeloApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kabelo — Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --dark: #0a0805;
+      --dark-2: #13100a;
+      --dark-3: #1e1a12;
+      --cream: #f5efe0;
+      --text-muted: #8a7d6a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--dark);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 60px;
+      background: linear-gradient(180deg, rgba(10,8,5,0.95) 0%, transparent 100%);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      transition: all 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(10,8,5,0.98);
+      padding: 15px 60px;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--gold);
+      letter-spacing: 3px;
+      text-decoration: none;
+    }
+    .nav-logo span { font-style: italic; color: var(--cream); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--cream); text-decoration: none;
+      font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+      font-weight: 500; opacity: 0.8;
+      transition: all 0.3s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--gold);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-reserve {
+      background: transparent; border: 1px solid var(--gold);
+      color: var(--gold) !important; padding: 8px 20px;
+      border-radius: 2px; opacity: 1 !important;
+      transition: all 0.3s !important;
+    }
+    .nav-reserve:hover {
+      background: var(--gold) !important;
+      color: var(--dark) !important;
+    }
+    .nav-reserve::after { display: none !important; }
+
+    /* HERO */
+    .hero {
+      position: relative; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: url('backgroundpic.jpg') center/cover no-repeat;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg,
+        rgba(10,8,5,0.85) 0%,
+        rgba(10,8,5,0.5) 50%,
+        rgba(10,8,5,0.75) 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; max-width: 800px; padding: 0 40px;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+      color: var(--gold); border: 1px solid rgba(201,168,76,0.4);
+      padding: 6px 20px; margin-bottom: 30px;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 8vw, 96px);
+      line-height: 1.05; font-weight: 700;
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s ease 0.15s both;
+    }
+    .hero-title em {
+      font-style: italic; color: var(--gold);
+      display: block;
+    }
+    .hero-sub {
+      font-size: 16px; color: rgba(245,239,224,0.65);
+      letter-spacing: 1px; line-height: 1.7; margin-bottom: 50px;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+    .hero-ctas {
+      display: flex; gap: 16px; justify-content: center;
+      animation: fadeUp 0.8s ease 0.45s both;
+    }
+    .btn-primary {
+      background: var(--gold); color: var(--dark);
+      padding: 14px 36px; border: none; cursor: pointer;
+      font-family: 'Jost', sans-serif; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+      text-decoration: none; display: inline-block;
+      transition: all 0.3s; border-radius: 2px;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent; color: var(--cream);
+      padding: 14px 36px; border: 1px solid rgba(245,239,224,0.3);
+      cursor: pointer; font-family: 'Jost', sans-serif; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase; font-weight: 500;
+      text-decoration: none; display: inline-block;
+      transition: all 0.3s; border-radius: 2px;
+    }
+    .btn-outline:hover {
+      border-color: var(--gold); color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .hero-scroll {
+      position: absolute; bottom: 40px; left: 50%;
+      transform: translateX(-50%); z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      animation: fadeUp 1s ease 0.8s both;
+    }
+    .hero-scroll span {
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold); opacity: 0.7;
+    }
+    .scroll-line {
+      width: 1px; height: 60px;
+      background: linear-gradient(180deg, var(--gold), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+
+    /* SECTIONS */
+    section { padding: 120px 60px; }
+
+    .section-eyebrow {
+      font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 16px; display: block;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 5vw, 60px); line-height: 1.1;
+      margin-bottom: 24px;
+    }
+    .section-divider {
+      width: 60px; height: 1px; background: var(--gold);
+      margin: 24px 0;
+    }
+
+    /* ABOUT */
+    .about { background: var(--dark-2); }
+    .about-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .about-img {
+      position: relative; aspect-ratio: 3/4; overflow: hidden;
+    }
+    .about-img img { width: 100%; height: 100%; object-fit: cover; }
+    .about-img::before {
+      content: ''; position: absolute;
+      inset: 16px -16px -16px 16px;
+      border: 1px solid rgba(201,168,76,0.3);
+      z-index: -1;
+    }
+    .about-text p {
+      font-size: 16px; color: rgba(245,239,224,0.65);
+      line-height: 1.9; margin-bottom: 20px;
+    }
+    .about-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 30px; margin-top: 50px;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px; color: var(--gold); display: block;
+    }
+    .stat-label {
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-muted); margin-top: 6px; display: block;
+    }
+
+    /* FEATURED MENU */
+    .featured { background: var(--dark); }
+    .featured-inner { max-width: 1200px; margin: 0 auto; }
+    .featured-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 60px;
+    }
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    }
+    .menu-card {
+      position: relative; overflow: hidden; cursor: pointer;
+      aspect-ratio: 4/5;
+    }
+    .menu-card img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+    .menu-card:hover img { transform: scale(1.08); }
+    .menu-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(0deg, rgba(10,8,5,0.92) 0%, rgba(10,8,5,0.2) 60%, transparent 100%);
+      transition: all 0.3s;
+    }
+    .menu-card:hover .menu-card-overlay {
+      background: linear-gradient(0deg, rgba(10,8,5,0.95) 0%, rgba(10,8,5,0.5) 80%, rgba(10,8,5,0.1) 100%);
+    }
+    .menu-card-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 30px 24px;
+    }
+    .menu-card-cat {
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .menu-card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; margin-bottom: 6px;
+    }
+    .menu-card-price {
+      font-size: 18px; color: var(--gold);
+      font-family: 'Playfair Display', serif;
+    }
+    .menu-card-desc {
+      font-size: 13px; color: rgba(245,239,224,0.55);
+      line-height: 1.6; margin-top: 8px; max-height: 0;
+      overflow: hidden; transition: max-height 0.4s;
+    }
+    .menu-card:hover .menu-card-desc { max-height: 80px; }
+
+    /* CTA BANNER */
+    .cta-banner {
+      background: var(--dark-3);
+      border-top: 1px solid rgba(201,168,76,0.15);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      padding: 80px 60px; text-align: center;
+    }
+    .cta-banner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 52px); margin-bottom: 16px;
+    }
+    .cta-banner p {
+      font-size: 16px; color: var(--text-muted);
+      margin-bottom: 40px; letter-spacing: 1px;
+    }
+    .cta-banner .phone {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px; color: var(--gold);
+      letter-spacing: 3px; display: block; margin-bottom: 30px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark-2);
+      border-top: 1px solid rgba(201,168,76,0.15);
+      padding: 60px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px; color: var(--gold);
+      letter-spacing: 3px; margin-bottom: 16px; display: block;
+    }
+    .footer-tagline {
+      font-size: 13px; color: var(--text-muted);
+      line-height: 1.8; margin-bottom: 24px;
+    }
+    .footer-col h4 {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li {
+      margin-bottom: 10px;
+    }
+    .footer-col ul li a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: 14px; transition: color 0.3s;
+    }
+    .footer-col ul li a:hover { color: var(--cream); }
+    .footer-bottom {
+      max-width: 1200px; margin: 40px auto 0;
+      padding-top: 30px; border-top: 1px solid rgba(201,168,76,0.1);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-bottom p { font-size: 12px; color: var(--text-muted); letter-spacing: 1px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: var(--dark-3); border: 1px solid rgba(201,168,76,0.4);
+      color: var(--cream); padding: 16px 24px;
+      border-radius: 4px; font-size: 14px;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s; z-index: 9999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: #4caf50; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; } 50% { opacity: 1; }
+    }
+
+    @media(max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      section { padding: 80px 20px; }
+      .about-inner { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .hero-ctas { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body ng-controller="HomeCtrl">
+
+<nav id="mainNav" ng-class="{'scrolled': scrolled}">
+  <a href="homepage.html" class="nav-logo">K<span>abelo</span></a>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="delivery.html">Delivery</a></li>
+    <li><a href="News.html">Reviews</a></li>
+    <li><a href="reservation.html" class="nav-reserve">Reserve</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">Est. 2021 · Indore
+      
+    </span>
+    <h1 class="hero-title">
+      Where Every Meal
+      <em>Tells a Story</em>
+    </h1>
+    <p class="hero-sub">Premium ingredients. Inspired techniques. Unforgettable evenings.</p>
+    <div class="hero-ctas">
+      <a href="menu.html" class="btn-primary">Explore Menu</a>
+      <a href="reservation.html" class="btn-outline">Book a Table</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="about-inner">
+    <div class="about-img">
+      <img src="backgroundpic.jpg" alt="Kabelo Restaurant">
+    </div>
+    <div class="about-text">
+      <span class="section-eyebrow">Our Story</span>
+      <h2 class="section-title">Crafted with<br>Passion &amp; Purpose</h2>
+      <div class="section-divider"></div>
+      <p>Kabelo was born from a simple belief: great food should be an experience, not just a meal. Our chefs bring together bold Indian spices and global techniques to create a menu that's both familiar and revelatory.</p>
+      <p>Every dish on our menu tells a story — of sourcing, of craft, of the farmers and artisans who make it possible. We believe in cooking that honours its origins while reaching boldly forward.</p>
+      <div class="about-stats">
+        <div>
+          <span class="stat-num">4+</span>
+          <span class="stat-label">Years of Excellence</span>
+        </div>
+        <div>
+          <span class="stat-num">5K+</span>
+          <span class="stat-label">Happy Guests</span>
+        </div>
+        <div>
+          <span class="stat-num">12+</span>
+          <span class="stat-label">Signature Dishes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="featured">
+  <div class="featured-inner">
+    <div class="featured-header">
+      <div>
+        <span class="section-eyebrow">Signature Selections</span>
+        <h2 class="section-title">Our Featured<br>Dishes</h2>
+      </div>
+      <a href="menu.html" class="btn-outline">Full Menu →</a>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card" ng-repeat="item in featuredItems">
+        <img ng-src="{{item.img}}" ng-alt="item.name">
+        <div class="menu-card-overlay"></div>
+        <div class="menu-card-info">
+          <div class="menu-card-cat">{{item.category}}</div>
+          <div class="menu-card-name">{{item.name}}</div>
+          <div class="menu-card-price">₹{{item.price}}</div>
+          <div class="menu-card-desc">{{item.desc}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cta-banner">
+  <h2>Reserve Your Table Tonight</h2>
+  <p>For special occasions, large parties, or just a beautiful evening</p>
+  <span class="phone">+91 85294 52284</span>
+  <div>
+    <a href="reservation.html" class="btn-primary">Make a Reservation</a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <span class="footer-logo">Kabelo</span>
+      <p class="footer-tagline">Premium dining experience in the heart of Indore
+        . Crafting unforgettable meals since 2021.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="homepage.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="delivery.html">Delivery</a></li>
+        <li><a href="News.html">Reviews</a></li>
+        <li><a href="reservation.html">Reservation</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Hours</h4>
+      <ul>
+        <li><a>Mon–Fri: 12–11pm</a></li>
+        <li><a>Sat–Sun: 11am–11pm</a></li>
+        <li><a>Kitchen: until 10:30pm</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a>+91 85294 52284</a></li>
+        <li><a>hello@kabelo.in</a></li>
+        <li><a>Indore
+          , Maharashtra</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Kabelo Restaurant. All rights reserved.</p>
+    <p>Crafted with passion in Indore
+      
+    </p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+angular.module('kabeloApp', [])
+.controller('HomeCtrl', ['$scope', '$window', function($scope, $window) {
+  $scope.scrolled = false;
+  $scope.featuredItems = [
+    { name: 'Masala Nachos', category: 'Mains', price: 140, img: 'nachos.jpg', desc: 'Cheesy masala nachos served with 2 signature sauces.' },
+    { name: 'Pasta Primavera', category: 'Mains', price: 180, img: 'pasta.jpg', desc: 'Fresh vegetables tossed in a light garlic sauce.' },
+    { name: 'Boba Tea', category: 'Drinks', price: 140, img: 'boba.jpeg', desc: 'Fresh boba tea, served with whipped cream.' },
+    { name: 'Kiwi & Lychee Mocktail', category: 'Drinks', price: 90, img: 'kiwi.jpg', desc: 'Chilled virgin kiwi and summer lychee, garnished with mint.' },
+    { name: 'Bowl Cake', category: 'Desserts', price: 200, img: 'cake.jpg', desc: 'Warm chocolate cake with a gooey molten center.' },
+    { name: 'Chef\'s Special', category: 'Seasonal', price: 250, img: 'backgroundpic.jpg', desc: 'Ask your server about today\'s seasonal creation.' },
+  ];
+
+  angular.element($window).bind('scroll', function() {
+    $scope.scrolled = $window.scrollY > 60;
+    $scope.$apply();
+  });
+}]);
+</script>
+</body>
+</html>

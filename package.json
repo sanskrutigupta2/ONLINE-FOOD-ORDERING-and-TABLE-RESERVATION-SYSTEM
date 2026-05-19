@@ -1,0 +1,20 @@
+{
+  "name": "wpp",
+  "version": "1.0.0",
+  "description": "``` kabelo/ ├── homepage.html       ← Main landing page ├── menu.html           ← Menu with cart (AngularJS) ├── delivery.html       ← Order/delivery form ├── reservation.html    ← Table reservation form ├── News.html           ← Reviews page ├── server.js           ← Node.js backend ├── package.json ├── database.json       ← Auto-created JSON database └── [image files]       ← Copy your images here ```",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mysql": "^2.18.1"
+  }
+}
